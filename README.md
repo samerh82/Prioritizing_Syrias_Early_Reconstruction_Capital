@@ -23,31 +23,40 @@ Defining the business task before touching any data.
 Acquiring and verifying the public datasets the analysis depends on.
 
 **Completed:**
-- Selected 7 public datasets across four dimensions — damage/cost, nighttime lights, population/displacement, macro context (see `data-sources.md` for the full inventory with citations and licenses).
+- Selected 7 public datasets across four dimensions — damage/cost, nighttime lights, population/displacement, humanitarian need, macro context (see `data-sources.md` for the full inventory with citations and licenses).
 - Downloaded and verified the anchor dataset: World Bank *Physical Damage and Reconstruction Assessment 2011–2024* (Oct 2025) — per-governorate damage and reconstruction cost estimates (~$216B headline).
-- Downloaded official administrative boundaries (COD-AB) for governorate-level mapping.
+- Downloaded official administrative boundaries (COD-AB) for governorate-level mapping and joins.
 - Upgraded population data to near-current: IOM DTM Syria Baseline Round 19 (Aug 2026) — governorate-level population and displacement.
 - Downloaded 2026 Humanitarian Needs and Response Plan data (people-in-need, severity by governorate).
+- Downloaded NASA Black Marble monthly nighttime-light rasters, 2012–2022 (491 MB, 128 months).
 - Recorded every source URL, license, and verification status in `docs/download_report.md`.
-
-**Pending:** nighttime-lights tabular data (2026-updated Black Marble) — identified, not yet downloaded.
 
 ## 3. Process
 
-Standardizing and joining datasets; documenting every cleaning decision.
+Standardizing, aggregating, and validating datasets; documenting every decision in `docs/changelog.md`.
 
-- [ ] Extract per-governorate damage/cost tables from the WB PDF annexes
-- [ ] Standardize governorate names across all datasets (spelling/language variants)
-- [ ] Join damage ↔ lights ↔ population ↔ needs by governorate
-- [ ] Log every transformation in a changelog
+**Completed:**
+- Established P-code (SY01–SY14) as the canonical join key across all datasets.
+- Extracted WB Tables 1–2 (per-governorate damage and reconstruction cost, US$ mn) → `01b` CSV; totals validated to ±$1M against the report.
+- Aggregated IOM DTM (8,393 locations → 14 governorates): residents, IDPs, returnees since Dec 2024 → `04b` CSV.
+- Aggregated HNRP 2026 (270 admin3 rows → 14 governorates): inter-sector PiN, targets, per-sector PiN, modal severity → `05b` CSV; cross-checked PiN % of population (range 25–97%, national 54.9%).
+- Processed 128 monthly NTL rasters into per-governorate monthly sums → `06c` CSV (zonal-statistics replication of the WB Data Lab methodology).
+- Assessed and classified supplementary datasets (refugee sites 2016, border-crossing NTL) as context-only.
+- Every transformation decision logged in `docs/changelog.md`.
+
+**Key methodological decision:**
+- The recovery-momentum signal is **IDP returnee share since Dec 2024** (behavior-based, current), with nighttime lights (historical collapse depth + trend) as the corroborating variable — NTL ends Aug 2022 and contains gas-flaring artifacts, so it is used for trends, not cross-sectional levels.
+
+**Pending:** master analysis table (join of 01b + 04b + 05b + 06c), macro-indicator API pull (dataset 7).
 
 ## 4. Analyze
 
 Building the composite index and testing its robustness.
 
+- [ ] Build master 14-governorate analysis table (damage/cost, population, returnees, PiN, NTL trend)
 - [ ] Compute reconstruction cost per capita
-- [ ] Compute recovery-momentum score from nighttime-lights trend
-- [ ] Damage-density vs. recovery-momentum quadrant analysis
+- [ ] Compute recovery-momentum score (returnee share primary; NTL trend corroborating)
+- [ ] Need-vs-momentum quadrant analysis
 - [ ] Sensitivity check: re-rank under alternative weights
 
 ## 5. Share
@@ -69,10 +78,13 @@ Turning the analysis into a decision.
 ## Repository layout
 
 ```
-├── data-sources.md      # dataset inventory + citations
-├── docs/                # download report, working notes
-├── scripts/             # cleaning and analysis scripts (added in Phase 3)
-└── data/                # NOT tracked in git (see .gitignore)
+├── README.md            # this file — project plan + progress
+├── data-sources.md      # dataset inventory, statuses, derived outputs, citations
+├── docs/
+│   ├── changelog.md     # every Phase-3 processing decision, validated
+│   └── download_report.md  # Phase-2 acquisition + verification report
+├── scripts/             # cleaning and analysis scripts (added in Phase 4)
+└── data_raw/            # NOT tracked in git (see .gitignore); reproducible per changelog
 ```
 
 ## Note on privacy
