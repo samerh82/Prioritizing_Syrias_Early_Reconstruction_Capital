@@ -96,7 +96,7 @@ All cleaning/transformation decisions documented as they happen. Reverse chronol
 
 ## 2026-11-21 — File 03 (Refugee Sites): assessed, classified context-only
 
-**Action:** Inspected `03_DoS_Syria_Refugeeroutes.csv` (41 rows).
+**Action:** Inspected `03_DoS_Syria_RefugeeSites.csv` (41 rows).
 
 **Findings:**
 - 41 camp/site point locations: 25 Türkiye, 10 Iraq, 6 Jordan. Zero sites inside Syria.
