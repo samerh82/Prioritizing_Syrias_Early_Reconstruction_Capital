@@ -4,6 +4,45 @@ All cleaning/transformation decisions documented as they happen. Reverse chronol
 
 ---
 
+## 2026-11-21 — File 05 (HNRP 2026): aggregated 270 admin3 rows to governorate PiN
+
+**Action:** Loaded `05_OCHA_HNRP_Needs_2026.xlsx` (sheet "Syria PiN Target Priortized"; note the source filename's typo is intentional — it mirrors HDX). Row 1 contains SUM-formula display strings; row 2 is the real header. Data rows are admin3-level (270 rows); aggregated to admin1 (14 governorates) by P-code.
+
+**Output:** `data_raw/05b_HNRP_governorate_pin.csv`
+- 14 rows × 16 columns: `admin1Pcode`, `admin1Name_en`, `n_admin3_rows`, `severity_mode`, `intersector_pin`, `intersector_target`, `intersector_pri_target`, then per-sector PiN for CCCM, Education, FSAL, Health, MPC, NFIs, Nutrition, Protection, Shelter, WASH.
+- Severity: modal (most frequent) inter-sector severity across the governorate's admin3 units — 5-point ordinal, not ratio data. Most governorates modal=3; SY02/SY08/SY09/SY13 modal=4.
+
+**Validation performed:**
+- 14 P-codes present, aligned with the canonical reference table. ✅
+- National inter-sector PiN = 15,598,267 (sum across governorates). Plausible against OCHA context (~16M in need nationally). ✅
+- Cross-check vs. IOM rollup (04b): PiN as % of IOM total population per governorate computed; range 25–97%, national 54.9%. Values in plausible bands; no impossible values (>100%). ✅
+
+**Key figures — PiN as % of governorate population (IOM denominator):**
+| Governorate | PiN % |
+|---|---|
+| Ar-Raqqa | 96.8% |
+| Quneitra | 93.1% |
+| Deir-ez-Zor | 82.0% |
+| Al-Hasakeh | 80.5% |
+| As-Sweida | 80.3% |
+| Idleb | 76.2% |
+| Dar'a | 63.6% |
+| Aleppo | 53.0% |
+| Damascus | 52.0% |
+| Lattakia | 51.8% |
+| Hama | 50.7% |
+| Homs | 50.4% |
+| Rural Damascus | 35.4% |
+| Tartous | 24.8% |
+
+**Data quality notes:**
+1. Severity is ORDINAL (mode reported, never averaged across admin3 units). Avoid treating severity numerically.
+2. Damascus governorate (SY01) has only 1 admin3 row (city-level only in this dataset) — treat its PiN with this caveat.
+3. Sectoral PiN values are non-exclusive (overlapping categories); never sum sectors.
+4. Cross-check found need levels highest exactly where recovery flow is lowest (Ar-Raqqa 96.8% PiN, only 16,615 returnees) vs. Hama (50.7% PiN, 386,666 returnees ≈19% of pop) — confirms the need-vs-momentum quadrant framing central to the analysis.
+
+**Source:** UN OCHA (2025). *Syrian Arab Republic: JIAF Humanitarian Needs and Response Plan 2026.* Via UN OCHA HDX.
+
 ## 2026-11-21 — File 04 (IOM DTM): aggregated 8,393 locations to governorate rollup
 
 **Action:** Loaded "Short Baseline" sheet of `04_IOM_DTM_Baseline_Aug2026.xlsx` (Round 19, collected Aug 2026; 8,393 location-level rows) and summed population/displacement counts by governorate.
@@ -15,29 +54,10 @@ All cleaning/transformation decisions documented as they happen. Reverse chronol
 **Validation performed:**
 - All 14 P-codes present, matching the canonical reference table — no name-mapping issues (join by P-code throughout). ✅
 - National totals sensible vs. known context: total population counted 28.4M; residents 19.1M; IDPs still present 5.69M; IDP returnees since Dec 2024: 2.22M; returnees from abroad (to origin): 1.31M. ✅
-- Spot checks ( Aleppo 2028 locations; Rural Damascus 262; Quneitra 61 ) consistent with settlement patterns. ✅
-
-**Governorate rollup (core recovery signal):**
-
-| P-code | Governorate | Total pop | IDP returnees since 12/2024 | Still-IDP |
-|---|---|---|---|---|
-| SY01 | Damascus | 1,903,979 | 62,401 | 593,890 |
-| SY02 | Aleppo | 5,902,596 | 620,069 | 911,862 |
-| SY03 | Rural Damascus | 6,033,861 | 154,108 | 2,240,014 |
-| SY04 | Homs | 1,595,128 | 191,989 | 127,565 |
-| SY05 | Hama | 2,041,528 | 386,666 | 116,554 |
-| SY06 | Lattakia | 1,453,462 | 17,603 | 140,096 |
-| SY07 | Idleb | 2,656,642 | 593,496 | 824,729 |
-| SY08 | Al-Hasakeh | 1,387,709 | 12,200 | 341,564 |
-| SY09 | Deir-ez-Zor | 1,408,871 | 108,377 | 24,572 |
-| SY10 | Tartous | 1,260,423 | 10,634 | 48,380 |
-| SY11 | Ar-Raqqa | 802,391 | 16,615 | 145,410 |
-| SY12 | Dar'a | 1,372,295 | 14,041 | 68,188 |
-| SY13 | As-Sweida | 477,872 | 32,434 | 102,813 |
-| SY14 | Quneitra | 118,757 | 1,831 | 7,167 |
+- Spot checks (Aleppo 2028 locations; Rural Damascus 262; Quneitra 61) consistent with settlement patterns. ✅
 
 **Analytical notes:**
-1. `idp_returnees_since_dec2024 / total_population` is a direct, behavior-based recovery-momentum proxy (share of the population that has actually returned since the regime change). Preliminary standouts: Hama ~19% (strongest proportional return), Aleppo 10.5% (largest absolute), Idleb 22% of current pop (though note Idleb also retains 825K IDPs — high churn, interpret carefully). Stagnation cases: Ar-Raqqa, Lattakia, Dar'a, Tartous, Al-Hasakeh (<1.5%).
+1. `idp_returnees_since_dec2024 / total_population` is a direct, behavior-based recovery-momentum proxy. Standouts: Hama ~19% (strongest proportional return), Aleppo 10.5% (largest absolute), Idleb 22% of current pop (though Idleb also retains 825K IDPs — high churn, interpret carefully). Stagnation cases: Ar-Raqqa, Lattakia, Dar'a, Tartous, Al-Hasakeh (<1.5%).
 2. **Methodological decision (pending confirmation in Phase 4):** returnee-share replaces nighttime lights as the PRIMARY recovery signal — it is revealed behavior rather than an electricity proxy. NTL (06a) remains as a secondary/independent corroboration variable.
 3. The full "Dataset" sheet also carries per-location % housing fully/partially damaged (cols 140–141) — potential future enrichment for a housing-needs sub-index; noted, not extracted this pass.
 4. Rural Damascus holds the largest residual IDP population (2.24M) — flag in the brief as the single biggest unresolved displacement pocket.
