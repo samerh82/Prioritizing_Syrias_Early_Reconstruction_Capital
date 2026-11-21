@@ -41,21 +41,22 @@ Standardizing, aggregating, and validating datasets; documenting every decision 
 - Aggregated IOM DTM (8,393 locations → 14 governorates): residents, IDPs, returnees since Dec 2024 → `04b` CSV.
 - Aggregated HNRP 2026 (270 admin3 rows → 14 governorates): inter-sector PiN, targets, per-sector PiN, modal severity → `05b` CSV; cross-checked PiN % of population (range 25–97%, national 54.9%).
 - Processed 128 monthly NTL rasters into per-governorate monthly sums → `06c` CSV (zonal-statistics replication of the WB Data Lab methodology).
+- Pulled WB macro indicators via API (GDP, GDP/capita, population, inflation, 1960–2025) → `07` CSV.
+- **Built the master analysis table** (`scripts/01_build_master_table.py` → `data_raw/master_governorate_analysis.csv`): joined all four core datasets 14/14, computed derived metrics (recon cost per capita, damage density, returnee share, IDP share, PiN share, NTL collapse/rebound), end-to-end totals validated (recon $215,558M ✅, pop 28,415,514 ✅, PiN 15,598,267 ✅).
 - Assessed and classified supplementary datasets (refugee sites 2016, border-crossing NTL) as context-only.
 - Every transformation decision logged in `docs/changelog.md`.
 
 **Key methodological decision:**
 - The recovery-momentum signal is **IDP returnee share since Dec 2024** (behavior-based, current), with nighttime lights (historical collapse depth + trend) as the corroborating variable — NTL ends Aug 2022 and contains gas-flaring artifacts, so it is used for trends, not cross-sectional levels.
-
-**Pending:** master analysis table (join of 01b + 04b + 05b + 06c), macro-indicator API pull (dataset 7).
+- IOM field-count population (28.4M, Aug 2026) is the operational denominator; WB API population (25.6M, 2025) is time-series context only — different methodologies, discrepancy flagged.
 
 ## 4. Analyze
 
 Building the composite index and testing its robustness.
 
-- [ ] Build master 14-governorate analysis table (damage/cost, population, returnees, PiN, NTL trend)
-- [ ] Compute reconstruction cost per capita
-- [ ] Compute recovery-momentum score (returnee share primary; NTL trend corroborating)
+- [x] Master 14-governorate analysis table built and validated (damage/cost, population, returnees, PiN, NTL trend)
+- [x] Reconstruction cost per capita computed (leader: Homs $15,235; laggard: Tartous $221)
+- [ ] Recovery-momentum composite score (returnee share primary; NTL trend corroborating)
 - [ ] Need-vs-momentum quadrant analysis
 - [ ] Sensitivity check: re-rank under alternative weights
 
@@ -83,7 +84,8 @@ Turning the analysis into a decision.
 ├── docs/
 │   ├── changelog.md     # every Phase-3 processing decision, validated
 │   └── download_report.md  # Phase-2 acquisition + verification report
-├── scripts/             # cleaning and analysis scripts (added in Phase 4)
+├── scripts/
+│   └── 01_build_master_table.py   # Phase-3 master join (runs end-to-end, self-validating)
 └── data_raw/            # NOT tracked in git (see .gitignore); reproducible per changelog
 ```
 
