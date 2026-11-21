@@ -4,6 +4,46 @@ All cleaning/transformation decisions documented as they happen. Reverse chronol
 
 ---
 
+## 2026-11-21 — File 04 (IOM DTM): aggregated 8,393 locations to governorate rollup
+
+**Action:** Loaded "Short Baseline" sheet of `04_IOM_DTM_Baseline_Aug2026.xlsx` (Round 19, collected Aug 2026; 8,393 location-level rows) and summed population/displacement counts by governorate.
+
+**Output:** `data_raw/04b_IOM_governorate_rollup.csv`
+- 14 rows (SY01–SY14) × 8 columns: `admin1Pcode`, `admin1Name_en`, `n_locations`, `resident_individuals`, `idp_returnees_since_dec2024`, `idp_individuals`, `returnees_from_abroad_origin_since_dec2024`, `total_population`.
+- Derived from the sheet's direct counts (no estimates introduced). Column 21 "Total Population" used as given.
+
+**Validation performed:**
+- All 14 P-codes present, matching the canonical reference table — no name-mapping issues (join by P-code throughout). ✅
+- National totals sensible vs. known context: total population counted 28.4M; residents 19.1M; IDPs still present 5.69M; IDP returnees since Dec 2024: 2.22M; returnees from abroad (to origin): 1.31M. ✅
+- Spot checks ( Aleppo 2028 locations; Rural Damascus 262; Quneitra 61 ) consistent with settlement patterns. ✅
+
+**Governorate rollup (core recovery signal):**
+
+| P-code | Governorate | Total pop | IDP returnees since 12/2024 | Still-IDP |
+|---|---|---|---|---|
+| SY01 | Damascus | 1,903,979 | 62,401 | 593,890 |
+| SY02 | Aleppo | 5,902,596 | 620,069 | 911,862 |
+| SY03 | Rural Damascus | 6,033,861 | 154,108 | 2,240,014 |
+| SY04 | Homs | 1,595,128 | 191,989 | 127,565 |
+| SY05 | Hama | 2,041,528 | 386,666 | 116,554 |
+| SY06 | Lattakia | 1,453,462 | 17,603 | 140,096 |
+| SY07 | Idleb | 2,656,642 | 593,496 | 824,729 |
+| SY08 | Al-Hasakeh | 1,387,709 | 12,200 | 341,564 |
+| SY09 | Deir-ez-Zor | 1,408,871 | 108,377 | 24,572 |
+| SY10 | Tartous | 1,260,423 | 10,634 | 48,380 |
+| SY11 | Ar-Raqqa | 802,391 | 16,615 | 145,410 |
+| SY12 | Dar'a | 1,372,295 | 14,041 | 68,188 |
+| SY13 | As-Sweida | 477,872 | 32,434 | 102,813 |
+| SY14 | Quneitra | 118,757 | 1,831 | 7,167 |
+
+**Analytical notes:**
+1. `idp_returnees_since_dec2024 / total_population` is a direct, behavior-based recovery-momentum proxy (share of the population that has actually returned since the regime change). Preliminary standouts: Hama ~19% (strongest proportional return), Aleppo 10.5% (largest absolute), Idleb 22% of current pop (though note Idleb also retains 825K IDPs — high churn, interpret carefully). Stagnation cases: Ar-Raqqa, Lattakia, Dar'a, Tartous, Al-Hasakeh (<1.5%).
+2. **Methodological decision (pending confirmation in Phase 4):** returnee-share replaces nighttime lights as the PRIMARY recovery signal — it is revealed behavior rather than an electricity proxy. NTL (06a) remains as a secondary/independent corroboration variable.
+3. The full "Dataset" sheet also carries per-location % housing fully/partially damaged (cols 140–141) — potential future enrichment for a housing-needs sub-index; noted, not extracted this pass.
+4. Rural Damascus holds the largest residual IDP population (2.24M) — flag in the brief as the single biggest unresolved displacement pocket.
+
+**Source:** IOM Displacement Tracking Matrix (2026). *Syrian Arab Republic — Baseline Assessment, Round 19, August 2026.* Via UN OCHA HDX.
+
 ## 2026-11-21 — File 03 (Refugee Sites): assessed, classified context-only
 
 **Action:** Inspected `03_DoS_Syria_RefugeeSites.csv` (41 rows).
