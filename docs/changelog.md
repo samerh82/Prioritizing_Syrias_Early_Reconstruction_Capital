@@ -4,6 +4,20 @@ All cleaning/transformation decisions documented as they happen. Reverse chronol
 
 ---
 
+## 2026-11-21 — File 03 (Refugee Sites): assessed, classified context-only
+
+**Action:** Inspected `03_DoS_Syria_RefugeeSites.csv` (41 rows).
+
+**Findings:**
+- 41 camp/site point locations: 25 Türkiye, 10 Iraq, 6 Jordan. Zero sites inside Syria.
+- Columns are purely geographic (country, admin division, name, lat/long, ISO codes). No population counts, no dates beyond source vintage (January 2016).
+- Cannot join to the P-code system — camps are in neighboring countries, not Syrian governorates.
+
+**Decision: context-only, excluded from the core analytical dataset.**
+- Rationale: (1) 2016 vintage — a decade stale; (2) no quantitative metrics to feed the composite index; (3) wrong unit of analysis for a governorate ranking.
+- Possible dashboard use: regional inset map showing where refugees are hosted (visual argument for return-driven recovery). Not used in any computation.
+- Upgrade path if needed: replace with current UNHCR country-level refugee population figures (monthly-updated, citable). Deferred until dashboard design.
+
 ## 2026-11-21 — Unpacked admin boundaries; established P-code reference table
 
 **Action:** Unzipped `02_OCHA_Syria_AdminBoundaries.geojson.zip` to `data_raw/admin_bounds/`. Inspected `syr_admin1.geojson` (14 governorate polygons).
