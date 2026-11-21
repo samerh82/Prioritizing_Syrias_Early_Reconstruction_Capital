@@ -1,0 +1,20 @@
+# .gitignore for the Syria reconstruction capstone
+
+# Data files (keep repo light; data lives in data_raw/ locally)
+*.zip
+*.xlsx
+*.csv
+*.pdf
+*.geojson
+
+# Large rasters
+*.tif
+*.tiff
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Working files
+~$*
+*.tmp
