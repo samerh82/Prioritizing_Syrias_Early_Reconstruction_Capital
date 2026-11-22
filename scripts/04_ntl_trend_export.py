@@ -32,29 +32,5 @@ def main() -> int:
     assert set(pcodes) == set(PCODE_NAME), f"unexpected P-code columns: {pcodes}"
 
     long_df = wide.melt(
-        id_vars="month", value_vars=pcodes,
+        id_vars="month", value_vars=pcode_list,
         var_name="admin1Pcode", value_name="ntl_radiance")
-    long_df["date"] = pd.to_datetime(long_df["month"], format="%Y_%m")
-    long_df["name"] = long_df["admin1Pcode"].map(PCODE_NAME)
-    long_df = long_df.sort_values(["admin1Pcode", "date"])
-    long_df = long_df[["month", "date", "admin1Pcode", "name", "ntl_radiance"]]
-
-    # --- validation ---
-    assert len(long_df) == 1792, f"row count {len_df} != 1792"
-    assert long_df["ntl_radiance"].notna().all(), "nulls in radiance"
-    assert long_df["date"].notna().all(), "date parse failure"
-    src_grand = wide[pcodes].sum().sum()
-    assert abs(long_df["ntl_radiance"].sum() - src_grand) < 1e-3, "grand-total drift"
-    src_per_p = wide[pcodes].sum()
-    got_per_p = long_df.groupby("admin1Pcode")["ntl_radiance"].sum()
-    assert ((src_per_p - got_per_p).abs() < 1e-3).all(), "per-P-code total drift"
-
-    long_df.to_csv(OUT, index=False, date_format="%Y-%m-%d")
-    print("[validate] 1792 rows, no nulls, grand total and per-P-code totals match wide source")
-    print(f"[write] {OUT}")
-    print(long_df.head(3).to_string(index=False))
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
