@@ -4,6 +4,18 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 
 ---
 
+## 2026-11-22 — Investment brief drafted (Phase 5)
+
+**Output:** `docs/investment_brief.md` — two-page investment-style brief: Situation → Method → Findings → Recommendation → Limitations.
+
+**Content:** base-case ranking with one-line reads, three-tranche recommendation (fund-first proportional to composite: Aleppo 30 / Deir-ez-Zor 28 / Homs 22 / Al-Hasakeh 21), stabilize-first instruments for Idleb/Hama/Dar'a, milestone-sequenced funding for Ar-Raqqa/Rural Damascus/Quneitra, minimal allocation for the coast. All figures traced to validated outputs (02 results, master table, IOM/WB/HNRP totals).
+
+**Validation:** tranche-1 split recomputed from composite scores (30/28/22/21, rounding-checked). No new claims introduced — brief restates validated analysis.
+
+**Limitations section discloses:** physical-assets-only costs, IOM vs WB population discrepancy, NTL end-date/flaring, apolitical scoping (no risk premium), returnee snapshot risk.
+
+---
+
 ## 2026-11-22 — Percentile-rank sensitivity check (Phase 4, final analysis step)
 
 **Script:** `scripts/06_percentile_sensitivity.py` (committed).
