@@ -4,6 +4,26 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 
 ---
 
+## 2026-11-22 — Percentile-rank sensitivity check (Phase 4, final analysis step)
+
+**Script:** `scripts/06_percentile_sensitivity.py` (committed).
+
+**Question:** Does the base-case ranking depend on min-max normalization, or does it survive the standard alternative (percentile ranks)?
+
+**Method:** identical pillars/metrics/weights (need .50 / momentum .35 / context .15, equal within-pillar), metrics converted to percentile ranks across the 14 governorates instead of min-max. Composite rebuilt, ranks compared.
+
+**Result — the ranking is essentially normalization-proof:**
+- **Spearman ρ = 0.969** between the two full rankings (Pearson-on-ranks).
+- **All 14 governorates shift ≤ 2 places**; 10 of 14 shift ≤ 1.
+- Only 1st/2nd swap: Aleppo and Idleb exchange (min-max favors Idleb's extreme momentum; percentile tames it). **Deir-ez-Zor holds 3rd either way.**
+- Top-3 membership unchanged in composition, order swaps only at the top.
+
+**Implication for the brief:** the fund-first allocation logic (Aleppo, Idleb, Deir-ez-Zor core; Ar-Raqqa sequenced; coast minimal) is not an artifact of the normalization choice. Disclose min-max as base case + this robustness check.
+
+**Output:** `data_raw/06_percentile_sensitivity.csv` (14 rows: both ranks, shift, pct pillar scores).
+
+---
+
 ## 2026-11-22 — Quadrant scatter built (Phase 4 Step 2)
 
 **Script:** `scripts/05_quadrant_plot.py` (committed). matplotlib added to venv (3.11.2) — venv now: openpyxl, rasterio, shapely, pyproj, pandas, matplotlib.
@@ -91,7 +111,7 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 - Homs oscillates 4th–6th; Ar-Raqqa 3rd–6th under need+/momentum+ swings — never leaves the fund/sequenced cluster.
 - Conclusion: ranking robust; allocation debate should focus on the top-6 band (deviations ±2).
 
-**Status:** Phase 4 Steps 1, 4a, 4b COMPLETE. Next: quadrant scatter (Step 2 viz), percentile-rank normalization sensitivity, then Phase 5 (dashboard + brief).
+**Status:** Phase 4 ANALYSIS COMPLETE (Steps 1, 2, 4a, 4b + percentile sensitivity). Next: Phase 5 (dashboard + brief), then Phase 6 (allocation recommendation).
 
 ---
 
