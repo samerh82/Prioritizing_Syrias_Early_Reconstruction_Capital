@@ -1,3 +1,64 @@
+# Change Log — Phase 4 (Analyze) IN PROGRESS
+
+All cleaning/transformation/analysis decisions documented as they happen. Reverse chronological.
+
+---
+
+## 2026-11-22 — Composite priority index built; master-table P-code bug fixed
+
+**Script:** `scripts/02_composite_index.py` (committed to repo).
+
+**(a) Bug found and fixed upstream:** `master_governorate_analysis.csv` shipped with a blank `admin1Pcode` column — `scripts/01_build_master_table.py` keyed each governorate dict by P-code but never stored it as a field, so the writer emitted blanks on every rebuild. Fixed in `01_build_master_table.py` (added `admin1Pcode` to the master dict), regenerated the master table (14/14 P-codes populated), and re-ran all validations — recon $215,558M ✅, pop 28,415,514 ✅, PiN 15,598,267 ✅. No metrics altered; purely a missing-key bug.
+
+**(b) Methodology decisions for the composite index:**
+
+1. **Weights (base case):** need/damage 50% · recovery momentum 35% · context 15%. Within-pillar, metrics equally weighted. Rationale: mandate is *early reconstruction capital* — need dominates; returnee behavior is the primary current recovery signal; context (residual IDP load, absorption capacity) adjusts but doesn't drive. Sensitivity-tested below.
+2. **`severity_mode` dropped from scoring** (kept as descriptive column): mode of an ordinal variable (gotcha 4.2) spanning only two distinct values (3, 4) across 14 governorates — near-zero discriminating power. Evidence: Homs ranked 7th "low-priority" pre-fix despite highest recon/capita ($15,235); after removal, need score 0.425 → 0.566, rank 7 → 5.
+3. **Quadrant cutoffs are medians, not absolute 0.5.** Min-max scores on skewed data concentrate below 0.5, starving quadrants (pre-fix run: 10/14 "low-priority", including Ar-Raqqa — worst PiN, $11,330/capita). Medians give relative, defensible ~7/7 splits.
+
+**(c) Scoring metrics per pillar:**
+- **Need (50%):** `recon_cost_per_capita_usd`, `damage_total_musd`, `pin_share_pct`
+- **Momentum (35%):** `returnee_share_pct` (primary), `ntl_rebound_ratio` (corroborator; Al-Hasakeh flaring caveat — never read cross-sectionally)
+- **Context (15%):** `idp_share_pct`, `returnee_per_damage_musd`
+- Excluded from scoring: `recon_total_musd` (double-counts scale vs. per-capita), `severity_mode` (above).
+
+**Normalization:** min-max to [0,1], direction-aware (higher = more priority).
+
+**Output:** `data_raw/02_composite_index_results.csv` — 14 rows: pillar scores, composite, rank, quadrant, max rank deviation. P-code populated → Tableau map-join ready.
+
+**(d) Base-case ranking (composite, 0–1):**
+
+| Rk | Governorate | Need | Mom | Ctx | Comp | Quadrant |
+|---|---|---|---|---|---|---|
+| 1 | Idleb | 0.407 | 0.820 | 0.724 | 0.599 | Stabilize-first |
+| 2 | Aleppo | 0.701 | 0.422 | 0.255 | 0.536 | Fund-first |
+| 3 | Deir-ez-Zor | 0.514 | 0.659 | 0.055 | 0.496 | Fund-first |
+| 4 | Ar-Raqqa | 0.651 | 0.155 | 0.236 | 0.415 | Fund-sustained (sequenced) |
+| 5 | Homs | 0.566 | 0.274 | 0.137 | 0.400 | Fund-first |
+| 6 | Al-Hasakeh | 0.473 | 0.242 | 0.323 | 0.370 | Fund-first |
+| 7 | Hama | 0.354 | 0.440 | 0.236 | 0.366 | Stabilize-first |
+| 8 | Rural Damascus | 0.455 | 0.083 | 0.515 | 0.334 | Fund-sustained (sequenced) |
+| 9 | As-Sweida | 0.275 | 0.167 | 0.779 | 0.312 | Low-priority |
+| 10 | Quneitra | 0.481 | 0.110 | 0.067 | 0.289 | Fund-sustained (sequenced) |
+| 11 | Dar'a | 0.355 | 0.190 | 0.049 | 0.251 | Stabilize-first |
+| 12 | Damascus | 0.282 | 0.095 | 0.458 | 0.243 | Low-priority |
+| 13 | Lattakia | 0.152 | 0.011 | 0.196 | 0.110 | Low-priority |
+| 14 | Tartous | 0.000 | 0.000 | 0.298 | 0.045 | Low-priority |
+
+**Reading of the base case:** Top tier = Idleb–Aleppo–Deir-ez-Zor (composite ≥ 0.50). Ar-Raqqa anchors "high need, no momentum" — sequenced funding, consistent with the Phase-3 "highest-risk allocation" flag. Coastal floor (Lattakia/Tartous) confirms minimal-allocation logic. Idleb's #1 composite is driven by momentum + context, not need — deliberate (recovery-behavior weighting), disclosed in the brief.
+
+**(e) Sensitivity (6 scenarios vs base: each shifts 10pp between one pillar pair, e.g. need 0.50→0.40 / momentum 0.35→0.45; weights still sum to 1.0):**
+- Max rank deviation ≤2 for 12/14 governorates; only As-Sweida (4) and Hama (3) exceed 2 — both mid/low-table, displaced by momentum±10pp scenarios.
+- **Top-3 order (Idleb, Aleppo, Deir-ez-Zor) invariant across all scenarios.**
+- Homs oscillates 4th–6th; Ar-Raqqa 3rd–6th under need+/momentum+ swings — never leaves the fund/sequenced cluster.
+- Conclusion: ranking robust; allocation debate should focus on the top-6 band (deviations ±2).
+
+**(f) Version-control incident & recovery:** The first draft of this script was accidentally overwritten locally before being pushed (the overwriting session had not read this changelog first). Rebuilt from the surviving validated output CSV + this methodology record; reproduction verified **byte-for-byte** against `02_composite_index_results.csv`. Process lesson: read the changelog before writing any file; the changelog is the source of truth for what has been done. Second lesson: **commit before you close the session** — the uncommitted draft is what made the incident possible.
+
+**Status:** Phase 4 Step 1 (composite index) COMPLETE. Next: quadrant scatter (Step 2 viz), percentile-rank normalization sensitivity, Tableau tidy export (Step 4).
+
+---
+
 # Change Log — Process Phase (Phase 3) COMPLETE
 
 All cleaning/transformation decisions documented as they happen. Reverse chronological.
