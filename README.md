@@ -56,9 +56,12 @@ Building the composite index and testing its robustness.
 
 - [x] Master 14-governorate analysis table built and validated (damage/cost, population, returnees, PiN, NTL trend)
 - [x] Reconstruction cost per capita computed (leader: Homs $15,235; laggard: Tartous $221)
-- [ ] Recovery-momentum composite score (returnee share primary; NTL trend corroborating)
-- [ ] Need-vs-momentum quadrant analysis
-- [ ] Sensitivity check: re-rank under alternative weights
+- [x] Composite priority index built (`scripts/02_composite_index.py`): need 50% (recon/capita, damage, PiN) · momentum 35% (returnee share, NTL rebound) · context 15% (IDP share, returnee efficiency). Base-case top-3: Idleb, Aleppo, Deir-ez-Zor.
+- [x] Recovery-momentum composite score (returnee share primary; NTL trend corroborating)
+- [x] Need-vs-momentum quadrant analysis (`scripts/05_quadrant_plot.py`, median cutoffs): Fund-first = Aleppo, Deir-ez-Zor, Homs, Al-Hasakeh; Ar-Raqqa sequenced; Idleb stabilize-first; coast low-priority.
+- [x] Sensitivity check — weights: 6 pairwise 10pp pillar-transfer scenarios, top-3 order invariant, 12/14 within ±2 rank (`02_composite_index_results.csv`).
+- [x] Sensitivity check — normalization: percentile-rank rebuild, Spearman ρ = 0.969 vs base case, all 14 within ±2 places (`scripts/06_percentile_sensitivity.py`). Ranking is not an artifact of min-max.
+- [x] Tableau data prep: governorate master table 14×36 (`scripts/03_tableau_export.py` → `08_tableau_governorate_master.csv`) + NTL monthly long format (`scripts/04_ntl_trend_export.py` → `08b_tableau_ntl_monthly_long.csv`).
 
 ## 5. Share
 
@@ -82,10 +85,16 @@ Turning the analysis into a decision.
 ├── README.md            # this file — project plan + progress
 ├── data-sources.md      # dataset inventory, statuses, derived outputs, citations
 ├── docs/
-│   ├── changelog.md     # every Phase-3 processing decision, validated
-│   └── download_report.md  # Phase-2 acquisition + verification report
+│   ├── changelog.md     # every Phase-3/4 processing & analysis decision, validated
+│   ├── download_report.md  # Phase-2 acquisition + verification report
+│   └── figures/         # generated locally (per .gitignore); scripts reproduce them
 ├── scripts/
-│   └── 01_build_master_table.py   # Phase-3 master join (runs end-to-end, self-validating)
+│   ├── 01_build_master_table.py     # Phase-3 master join (runs end-to-end, self-validating)
+│   ├── 02_composite_index.py        # Phase-4 composite index + weight sensitivity + quadrants
+│   ├── 03_tableau_export.py         # Phase-4 Tableau tidy export (14×36)
+│   ├── 04_ntl_trend_export.py       # Phase-4 NTL monthly long format (1,792 rows)
+│   ├── 05_quadrant_plot.py          # Phase-4 quadrant scatter (PNG to docs/figures/)
+│   └── 06_percentile_sensitivity.py # Phase-4 normalization sensitivity check
 └── data_raw/            # NOT tracked in git (see .gitignore); reproducible per changelog
 ```
 
