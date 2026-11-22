@@ -20,8 +20,6 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 
 **Script:** `scripts/03_tableau_export.py` (committed).
 
-**Script:** `scripts/03_tableau_export.py` (committed).
-
 **Action:** Joined `master_governorate_analysis.csv` (metrics) + `02_composite_index_results.csv` (scores/rank/quadrant) on `admin1Pcode` into one one-row-per-governorate file for the dashboard map join. NTL monthly trend lines deliberately excluded (would break one-row-per-governorate); separate export in Step 4b.
 
 **Output:** `data_raw/08_tableau_governorate_master.csv` — 14 rows × 36 cols (P-code + name + all raw/derived metrics + pillar scores + composite + rank + quadrant + max_rank_dev), sorted by rank. Map shapes join in Tableau on `adm1_pcode` (OCHA geojson field name).
