@@ -74,8 +74,8 @@ Communicating the findings.
 
 Turning the analysis into a decision.
 
-- [ ] Sequenced allocation recommendation with explicit assumptions
-- [ ] Statement of what better data would change the recommendation
+- [x] Sequenced allocation recommendation with explicit assumptions
+- [x] Statement of what better data would change the recommendation
 
 ---
 
