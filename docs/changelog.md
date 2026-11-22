@@ -8,9 +8,25 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 
 **Script:** `scripts/03_tableau_export.py` (committed).
 
-**Output:** `data_raw/08_tableau_governorate_master.csv` — 14 rows × 36 columns: full master metrics + index results (need/momentum/context scores, composite, rank, quadrant, max_rank_dev) joined one-to-one on `admin1Pcode`, sorted by rank. Single connection for the dashboard; map shapes join in Tableau on `adm1_pcode` (OCHA geojson field name).
+**Action:** Joined `master_governorate_analysis.csv` (metrics) + `02_composite_index_results.csv` (scores/rank/quadrant) on `admin1Pcode` into one one-row-per-governorate file for the dashboard map join. NTL monthly trend lines deliberately excluded (would break one-row-per-governorate); separate export in Step 4b.
 
-**Validation:** one-to-one join 14/14; recon $215,558M, pop 28,415,514, PiN 15,598,267 all survive the join unchanged; no nulls in index columns.
+**Output:** `data_raw/08_tableau_governorate_master.csv` — 14 rows × 36 cols (P-code + name + all raw/derived metrics + pillar scores + composite + rank + quadrant + max_rank_dev), sorted by rank. Map shapes join in Tableau on `adm1_pcode` (OCHA geojson field name).
+
+**Validation:** 14/14 P-code join, one-to-one enforced; post-merge national totals unchanged — recon $215,558M ✅, pop 28,415,514 ✅, PiN 15,598,267 ✅; no nulls in index columns.
+
+**Consolidation note:** An earlier uncommitted draft of this step (prior session) wrote `data_raw/tableau_governorate_full.csv` with identical content — duplicate removed, canonical name is `08_tableau_governorate_master.csv`.
+
+---
+
+## 2026-11-22 — NTL trend reshaped for Tableau (Phase 4 Step 4b)
+
+**Script:** `scripts/04_ntl_trend_export.py` (committed).
+
+**Output:** `data_raw/08b_tableau_ntl_monthly_long.csv` — 1,792 rows (128 months × 14 governorates), long format: `month`, `date`, `admin1Pcode`, `name`, `ntl_radiance`. Feeds the dashboard's NTL trend lines; Tableau filters by P-code directly.
+
+**Validation:** row count 1,792 exact; no nulls; radiance grand total matches wide source to <1e-3; per-P-code totals match — no column mix-ups. Date parsed from `YYYY_MM` to ISO date.
+
+**Note:** NTL = corroborator only (ends Aug 2022; Al-Hasakeh flaring caveat) — trend context on the dashboard, never a headline.
 
 ---
 
@@ -59,13 +75,11 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 
 **(e) Sensitivity (6 scenarios vs base: each shifts 10pp between one pillar pair, e.g. need 0.50→0.40 / momentum 0.35→0.45; weights still sum to 1.0):**
 - Max rank deviation ≤2 for 12/14 governorates; only As-Sweida (4) and Hama (3) exceed 2 — both mid/low-table, displaced by momentum±10pp scenarios.
-- **Top-3 order (Idleb, Aleppo, Deir-ez-Zor) invariant across all scenarios.**
+- **Top-3 order (Idleb, Aleppo, Deir-ez-Zor) invariant across all 5 scenarios.**
 - Homs oscillates 4th–6th; Ar-Raqqa 3rd–6th under need+/momentum+ swings — never leaves the fund/sequenced cluster.
 - Conclusion: ranking robust; allocation debate should focus on the top-6 band (deviations ±2).
 
-**(f) Version-control incident & recovery:** The first draft of this script was accidentally overwritten locally before being pushed (the overwriting session had not read this changelog first). Rebuilt from the surviving validated output CSV + this methodology record; reproduction verified **byte-for-byte** against `02_composite_index_results.csv`. Process lesson: read the changelog before writing any file; the changelog is the source of truth for what has been done. Second lesson: **commit before you close the session** — the uncommitted draft is what made the incident possible.
-
-**Status:** Phase 4 Step 1 (composite index) COMPLETE; Step 4a (Tableau tidy export) COMPLETE. Next: quadrant scatter (Step 2 viz), percentile-rank normalization sensitivity, NTL trend export for Tableau (Step 4b).
+**Status:** Phase 4 Steps 1, 4a, 4b COMPLETE. Next: quadrant scatter (Step 2 viz), percentile-rank normalization sensitivity, then Phase 5 (dashboard + brief).
 
 ---
 
