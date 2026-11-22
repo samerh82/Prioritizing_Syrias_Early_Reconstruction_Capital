@@ -1,7 +1,20 @@
-# Change Log — Phase 4 (Analyze) IN PROGRESS
+# Change Log — Phase 5/6 (Share & Act) IN PROGRESS
 
 All cleaning/transformation/analysis decisions documented as they happen. Reverse chronological.
 
+---
+
+## 2026-11-22 — Allocation memo drafted (Phase 6)
+
+**Output:** `docs/allocation_memo.md` — sequenced deployment recommendation: Tranche 1 fund-now (Aleppo 30 / Deir-ez-Zor 28 / Homs 22 / Al-Hasakeh 21, proportional to composite), Tranche 2 stabilize-now (Idleb 48 / Hama 29 / Dar'a 20 + 3% reserve), Tranche 3 commit-now-disburse-on-milestones (Ar-Raqqa, Rural Damascus, Quneitra; three named release triggers), maintenance floor for coast + Damascus + As-Sweida.
+
+**Validation:** tranche shares recomputed from committed composite scores (T1: 30/28/22/21 from 0.536/0.496/0.400/0.370; T2: 48/29/20 from 0.599/0.366/0.251; sums = 100 with rounding reserve). No new data claims — memo operationalizes validated rankings.
+
+**§2 assumptions:** unconstrained envelope (relative shares), composite as basis, returnee-behavior signal, risk factors deliberately unpriced (allocator overlays), physical-assets-only scope, IOM denominators.
+
+**§3 better-data statement:** six missing-data classes mapped to their effect; structure robust, margins (internal tranche ordering) revisitable within ~12 months if post-2022 NTL or flow monitoring arrives.
+
+**Status: Phase 6 COMPLETE.** Remaining: Tableau dashboard (Phase 5 Share).
 ---
 
 ## 2026-11-22 — Investment brief drafted (Phase 5)
