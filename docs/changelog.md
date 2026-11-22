@@ -4,6 +4,16 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 
 ---
 
+## 2026-11-22 — Tableau tidy export (Phase 4 Step 4a)
+
+**Script:** `scripts/03_tableau_export.py` (committed).
+
+**Output:** `data_raw/08_tableau_governorate_master.csv` — 14 rows × 36 columns: full master metrics + index results (need/momentum/context scores, composite, rank, quadrant, max_rank_dev) joined one-to-one on `admin1Pcode`, sorted by rank. Single connection for the dashboard; map shapes join in Tableau on `adm1_pcode` (OCHA geojson field name).
+
+**Validation:** one-to-one join 14/14; recon $215,558M, pop 28,415,514, PiN 15,598,267 all survive the join unchanged; no nulls in index columns.
+
+---
+
 ## 2026-11-22 — Composite priority index built; master-table P-code bug fixed
 
 **Script:** `scripts/02_composite_index.py` (committed to repo).
@@ -55,7 +65,7 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 
 **(f) Version-control incident & recovery:** The first draft of this script was accidentally overwritten locally before being pushed (the overwriting session had not read this changelog first). Rebuilt from the surviving validated output CSV + this methodology record; reproduction verified **byte-for-byte** against `02_composite_index_results.csv`. Process lesson: read the changelog before writing any file; the changelog is the source of truth for what has been done. Second lesson: **commit before you close the session** — the uncommitted draft is what made the incident possible.
 
-**Status:** Phase 4 Step 1 (composite index) COMPLETE. Next: quadrant scatter (Step 2 viz), percentile-rank normalization sensitivity, Tableau tidy export (Step 4).
+**Status:** Phase 4 Step 1 (composite index) COMPLETE; Step 4a (Tableau tidy export) COMPLETE. Next: quadrant scatter (Step 2 viz), percentile-rank normalization sensitivity, NTL trend export for Tableau (Step 4b).
 
 ---
 
