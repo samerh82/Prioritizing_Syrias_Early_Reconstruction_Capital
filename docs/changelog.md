@@ -4,7 +4,21 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 
 ---
 
+## 2026-11-22 — Quadrant scatter built (Phase 4 Step 2)
+
+**Script:** `scripts/05_quadrant_plot.py` (committed). matplotlib added to venv (3.11.2) — venv now: openpyxl, rasterio, shapely, pyproj, pandas, matplotlib.
+
+**Output:** `docs/figures/quadrant_need_momentum.png` (local only, like all data/figures per gitignore; script reproduces it). Need (x) vs momentum (y), median cutoffs drawn as dashed lines, points colored by quadrant, governorates labeled.
+
+**Validation:** all 14 quadrant labels in `02_composite_index_results.csv` independently re-derived from median cutoffs (need=0.431, momentum=0.178) and matched 14/14. Split: Fund-first 4, Fund-sustained 3, Stabilize-first 3, Low-priority 4.
+
+**Reading:** Fund-first = Aleppo, Deir-ez-Zor, Homs, Al-Hasakeh. Idleb isolated top-left (momentum-heavy, middling need) — stabilize-first. Ar-Raqqa/Rural Damascus/Quneitra = high need, no momentum — sequenced. Coast confirms minimal allocation.
+
+---
+
 ## 2026-11-22 — Tableau tidy export (Phase 4 Step 4a)
+
+**Script:** `scripts/03_tableau_export.py` (committed).
 
 **Script:** `scripts/03_tableau_export.py` (committed).
 
@@ -75,7 +89,7 @@ All cleaning/transformation/analysis decisions documented as they happen. Revers
 
 **(e) Sensitivity (6 scenarios vs base: each shifts 10pp between one pillar pair, e.g. need 0.50→0.40 / momentum 0.35→0.45; weights still sum to 1.0):**
 - Max rank deviation ≤2 for 12/14 governorates; only As-Sweida (4) and Hama (3) exceed 2 — both mid/low-table, displaced by momentum±10pp scenarios.
-- **Top-3 order (Idleb, Aleppo, Deir-ez-Zor) invariant across all 5 scenarios.**
+- **Top-3 order (Idleb, Aleppo, Deir-ez-Zor) invariant across all 6 scenarios.**
 - Homs oscillates 4th–6th; Ar-Raqqa 3rd–6th under need+/momentum+ swings — never leaves the fund/sequenced cluster.
 - Conclusion: ranking robust; allocation debate should focus on the top-6 band (deviations ±2).
 
