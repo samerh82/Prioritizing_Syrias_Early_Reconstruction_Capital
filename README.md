@@ -67,7 +67,7 @@ Building the composite index and testing its robustness.
 
 Communicating the findings.
 
-- [ ] Dashboard: governorate map + ranking bars + trend lines
+- [x] Dashboard: governorate map + ranking bars + trend lines
 - [x] Two-page investment-style brief: Situation → Method → Findings → Recommendation → Limitations (`docs/investment_brief.md`)
 
 ## 6. Act
