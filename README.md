@@ -70,6 +70,9 @@ Communicating the findings.
 - [x] Dashboard: governorate map + ranking bars + trend lines
 - [x] Two-page investment-style brief: Situation → Method → Findings → Recommendation → Limitations (`docs/investment_brief.md`)
 
+**Live dashboard:** [Interactive Tableau Public viz]
+(https://public.tableau.com/views/Syria_17953492585280/Dashboard)
+
 ## 6. Act
 
 Turning the analysis into a decision.
