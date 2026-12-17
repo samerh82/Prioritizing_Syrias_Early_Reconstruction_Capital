@@ -1,6 +1,23 @@
-# Change Log — Phase 5/6 (Share & Act) IN PROGRESS
+# Change Log — ALL PHASES (Ask/Prepare/Process/Analyze/Share/Act) COMPLETE
+
+---
 
 All cleaning/transformation/analysis decisions documented as they happen. Reverse chronological.
+
+---
+## 2026-12-17 — Tableau dashboard built (Phase 5)
+
+**Platform:** Tableau Public, web authoring (browser-only route — no Linux build of Tableau exists). Deviation from plan: symbol map (circle per governorate centroid) instead of filled polygon map; polygons require the desktop spatial connector.
+
+**Pipeline:** `scripts/07_geojson_points.py` -> `data_raw/08c_tableau_gov_points.csv` (14 rows: admin1Pcode, name, latitude, longitude — shapely centroids, key renamed to match master for auto-blend; committed script, data gitignored).
+
+**Data sources (uploaded):** 08_tableau_governorate_master.csv (14×36) + 08b_tableau_ntl_monthly_long.csv (1,792 rows) + 08c points. Relationships via Tableau auto-blend on admin1Pcode (web authoring hides Edit Relationships; blend verified via CNT = 1,792 / 14).
+
+**Sheets:** (1) Map — symbol map, size=composite, color=quadrant, labels rank+name, tooltips recon/capita, PiN share, returnee share; (2) Ranking — bars sorted descending by composite, quadrant colors, score labels; (3) NTL Trend — 14 lines, 2012–Aug 2022, avg radiance. Dashboard: map drives Ranking + NTL via select-filter action (All fields, show-all-values on clear); fixed after placing admin1Pcode on Ranking Detail. Floating title + NTL caveat caption (ends Aug 2022; Al-Hasakeh flaring; corroborator only).
+
+**Known cosmetics:** Rural Damascus centroid displaced east (polygon wraps Damascus city); accepted as minor.
+
+**Status: Phase 5 COMPLETE — ALL PHASES (Ask/Prepare/Process/Analyze/Share/Act) COMPLETE.**
 
 ---
 
